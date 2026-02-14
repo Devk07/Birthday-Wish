@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mandar Cosmic Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;}
+body{background:black;overflow:hidden;color:white;}
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+
+.container{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.card{
+position:relative;
+background:rgba(255,255,255,0.07);
+backdrop-filter:blur(20px);
+padding:50px;
+border-radius:25px;
+max-width:650px;
+box-shadow:0 0 60px rgba(0,255,255,0.4);
+overflow:hidden;
+}
+
+button{
+position:relative;
+padding:12px 25px;
+margin:10px;
+border:none;
+border-radius:30px;
+background:linear-gradient(45deg,#ff00cc,#3333ff);
+color:white;
+font-weight:700;
+cursor:pointer;
+overflow:hidden;
+}
+
+button::after{
+content:'';
+position:absolute;
+width:0;
+height:0;
+background:rgba(255,255,255,0.5);
+border-radius:50%;
+transform:translate(-50%,-50%);
+pointer-events:none;
+}
+
+button:active::after{
+width:300px;
+height:300px;
+transition:0.6s;
+}
+
+.hidden{display:none;}
+#noBtn{position:absolute;}
+textarea{width:100%;padding:12px;border-radius:10px;border:none;margin-top:15px;}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<canvas id="fireworks"></canvas>
+
+<!-- AUDIO -->
+<audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"></audio>
+<audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+<audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" loop></audio>
+
+<div class="container">
+
+<div class="card" id="screen1">
+<h1>MANDAR 👑</h1>
+<p>Cosmic Birthday Experience</p>
+<button onclick="startQuiz()">Enter The Portal 🌌</button>
+</div>
+
+<div class="card hidden" id="quiz">
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="msg"></p>
+</div>
+
+<div class="card hidden" id="party">
+<h2>Will you give me party??? 😈</h2>
+<button onclick="yesParty()">YES 😎</button>
+<button id="noBtn" onclick="moveNo()">NO 😤</button>
+</div>
+
+<div class="card hidden" id="final">
+<h1>LEGEND CONFIRMED 🔥</h1>
+<h2>LESSSS GOOOO 🚀</h2>
+<textarea id="wishText" rows="4"></textarea>
+<button onclick="saveWish()">Submit Wish</button>
+<p id="saved"></p>
+</div>
+
+</div>
+
+<script>
+
+/* BACKGROUND MUSIC START ON FIRST CLICK */
+document.body.addEventListener("click",()=>{
+document.getElementById("bgMusic").play();
+},{once:true});
+
+/* QUIZ LOGIC */
+let currentQ=0;
+const questions=[
+{q:"Who was my favorite teacher in PWHSS?",
+options:["Sharan sir","Vishal sir","Aasha mam"],
+answer:"Aasha mam"},
+{q:"Which is my favourite cartoon?",
+options:["Doraemon","Shinchan","Pokemon"],
+answer:"Shinchan"},
+{q:"When is my birthday?",
+options:["30 August","1 January","15 March"],
+answer:"30 August"}
+];
+
+function startQuiz(){
+screen1.classList.add("hidden");
+quiz.classList.remove("hidden");
+loadQ();
+}
+
+function loadQ(){
+let q=questions[currentQ];
+question.innerText=q.q;
+let opts="";
+q.options.forEach(o=>{
+opts+=`<button onclick="check('${o}')">${o}</button>`;
+});
+options.innerHTML=opts;
+}
+
+function check(ans){
+if(ans===questions[currentQ].answer){
+correctSound.play();
+currentQ++;
+if(currentQ<questions.length){loadQ();}
+else{
+quiz.classList.add("hidden");
+party.classList.remove("hidden");
+}
+}else{
+wrongSound.play();
+msg.innerText="Very bad Mandar 😤 Try again!";
+}
+}
+
+function moveNo(){
+noBtn.style.top=Math.random()*80+"%";
+noBtn.style.left=Math.random()*80+"%";
+}
+
+function yesParty(){
+party.classList.add("hidden");
+final.classList.remove("hidden");
+launchFireworks();
+}
+
+function saveWish(){
+let w=wishText.value;
+if(w.trim()!=""){
+localStorage.setItem("MandarWish",w);
+saved.innerText="Wish Saved 👑🔥";
+}
+}
+
+/* PARTICLE BACKGROUND (Mouse Reactive) */
+const bg=document.getElementById("bg");
+const ctx=bg.getContext("2d");
+bg.width=window.innerWidth;
+bg.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<150;i++){
+particles.push({
+x:Math.random()*bg.width,
+y:Math.random()*bg.height,
+dx:(Math.random()-0.5)*2,
+dy:(Math.random()-0.5)*2,
+r:2
+});
+}
+
+let mouse={x:0,y:0};
+window.addEventListener("mousemove",e=>{
+mouse.x=e.x;
+mouse.y=e.y;
+});
+
+function animate(){
+ctx.clearRect(0,0,bg.width,bg.height);
+ctx.fillStyle="cyan";
+particles.forEach(p=>{
+let dx=mouse.x-p.x;
+let dy=mouse.y-p.y;
+let dist=Math.sqrt(dx*dx+dy*dy);
+if(dist<100){
+p.x-=dx/20;
+p.y-=dy/20;
+}
+p.x+=p.dx;
+p.y+=p.dy;
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+/* FIREWORKS WITH TRAILS */
+const fw=document.getElementById("fireworks");
+const fctx=fw.getContext("2d");
+fw.width=window.innerWidth;
+fw.height=window.innerHeight;
+
+let sparks=[];
+
+function launchFireworks(){
+for(let i=0;i<100;i++){
+sparks.push({
+x:fw.width/2,
+y:fw.height/2,
+angle:Math.random()*2*Math.PI,
+speed:Math.random()*5+2,
+life:100
+});
+}
+}
+
+function animateFW(){
+fctx.fillStyle="rgba(0,0,0,0.2)";
+fctx.fillRect(0,0,fw.width,fw.height);
+
+sparks.forEach((s,i)=>{
+s.x+=Math.cos(s.angle)*s.speed;
+s.y+=Math.sin(s.angle)*s.speed;
+s.life--;
+fctx.fillStyle=`hsl(${Math.random()*360},100%,50%)`;
+fctx.fillRect(s.x,s.y,3,3);
+if(s.life<=0){sparks.splice(i,1);}
+});
+requestAnimationFrame(animateFW);
+}
+animateFW();
+
+</script>
+</body>
+</html>
